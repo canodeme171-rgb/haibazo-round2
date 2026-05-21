@@ -4,7 +4,7 @@ import ConfirmModal from "../components/ConfirmModal.jsx";
 import DataTable from "../components/DataTable.jsx";
 import EditModal from "../components/EditModal.jsx";
 import Pagination from "../components/Pagination.jsx";
- 
+
 export default function ReviewsList() {
   const [reviews, setReviews] = useState([]);
   const [books, setBooks] = useState([]);
@@ -17,36 +17,38 @@ export default function ReviewsList() {
   const totalPages = Math.ceil(reviews.length / pageSize);
   const startIndex = (currentPage - 1) * pageSize;
   const visibleReviews = reviews.slice(startIndex, startIndex + pageSize);
- 
+
   async function loadData() {
     setReviews(await api.get("/reviews/"));
     setBooks(await api.get("/books/"));
     setCurrentPage(1);
   }
- 
+
   useEffect(() => {
     loadData();
   }, []);
- 
+
   function openEdit(review) {
     setEditing(review);
     setBookId(String(review.book_id));
     setContent(review.content);
   }
- 
+
   async function saveEdit(event) {
     event.preventDefault();
     await api.put(`/reviews/${editing.id}`, { book_id: Number(bookId), content });
     setEditing(null);
+    setBookId("");
+    setContent("");
     loadData();
   }
- 
+
   async function confirmDelete() {
     await api.delete(`/reviews/${deleting.id}`);
     setDeleting(null);
     loadData();
   }
- 
+
   return (
     <>
       <DataTable
